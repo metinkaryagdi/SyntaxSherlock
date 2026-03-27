@@ -5,6 +5,9 @@ using MetricsWorker.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+
 // PostgreSQL bağlantısı
 builder.Services.AddDbContext<MetricsDbContext>(opt =>
     opt.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));

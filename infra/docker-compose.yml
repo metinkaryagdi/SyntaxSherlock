@@ -1,10 +1,8 @@
-version: "3.9"
-
 services:
   # 🐇 RabbitMQ (with management UI)
   rabbitmq:
     image: rabbitmq:3.13-management
-    container_name: rabbitmq
+    container_name: ss-rabbitmq
     ports:
       - "5672:5672"     # AMQP
       - "15672:15672"   # Web UI
@@ -23,7 +21,7 @@ services:
   # 🐘 PostgreSQL
   postgres:
     image: postgres:16
-    container_name: postgres
+    container_name: ss-postgres
     environment:
       POSTGRES_USER: ssuser
       POSTGRES_PASSWORD: sspass
@@ -46,7 +44,24 @@ services:
     build:
       context: ../src/LinterWorker
       dockerfile: Dockerfile
-    container_name: linter-worker
+    container_name: ss-linter-worker
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_HOST: rabbitmq
+    volumes:
+      - ../storage:/app/storage
+    restart: unless-stopped
+    networks:
+      - ssnet
+
+  # 🧠 Runtime Risk Worker (Python)
+  runtime-risk-worker:
+    build:
+      context: ../src/RuntimeRiskWorker
+      dockerfile: Dockerfile
+    container_name: ss-runtime-risk-worker
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -63,7 +78,7 @@ services:
     build:
       context: ../src/MetricsWorker
       dockerfile: Dockerfile
-    container_name: metrics-worker
+    container_name: ss-metrics-worker
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -71,7 +86,25 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=syntaxsherlock_metrics;Username=ssuser;Password=sspass
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=syntaxsherlock;Username=ssuser;Password=sspass
+    restart: unless-stopped
+    networks:
+      - ssnet
+
+  # 🧩 Analysis Aggregator (.NET 9)
+  analysis-aggregator:
+    build:
+      context: ../src/AnalysisAggregator
+      dockerfile: Dockerfile
+    container_name: ss-analysis-aggregator
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=syntaxsherlock;Username=ssuser;Password=sspass
     restart: unless-stopped
     networks:
       - ssnet
@@ -81,7 +114,7 @@ services:
     build:
       context: ../src/Report.Api
       dockerfile: Dockerfile
-    container_name: report-api
+    container_name: ss-report-api
     ports:
       - "5035:8080"
     depends_on:
@@ -91,7 +124,7 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=syntaxsherlock_report;Username=ssuser;Password=sspass
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=syntaxsherlock;Username=ssuser;Password=sspass
     restart: unless-stopped
     networks:
       - ssnet
@@ -101,7 +134,7 @@ services:
     build:
       context: ../src
       dockerfile: Submission/Submission.Api/Dockerfile
-    container_name: submission-api
+    container_name: ss-submission-api
     ports:
       - "5033:8080"
     depends_on:
@@ -121,12 +154,13 @@ services:
     restart: unless-stopped
     networks:
       - ssnet
+
   # 🌐 Gateway API (.NET 9)
   gateway-api:
     build:
       context: ../src/Gateway/Gateway.Api
       dockerfile: Dockerfile
-    container_name: gateway-api
+    container_name: ss-gateway-api
     ports:
       - "5000:5000"
     depends_on:
@@ -134,8 +168,6 @@ services:
       - report-api
     networks:
       - ssnet
-
-
 
 # 📦 Kalıcı veriler
 volumes:

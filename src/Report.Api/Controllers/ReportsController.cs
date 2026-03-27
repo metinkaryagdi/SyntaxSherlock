@@ -14,60 +14,91 @@ public class ReportsController : ControllerBase
         _repo = repo;
     }
 
-    // Tüm submission metriklerinin özet listesini döner.
+    // Tüm submission analiz özetlerini döner.
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
         var all = await _repo.GetAllAsync();
 
-        // Özet görünüm (sadece temel bilgiler)
         var summaries = all.Select(x => new
         {
             x.SubmissionId,
             x.Language,
-            Errors = x.ErrorCount,
-            Warnings = x.WarningCount,
-            Infos = x.InfoCount,
-            x.CodeQualityScore,
-            Grade = GetGrade(x.CodeQualityScore),
+            overallStatus = x.OverallStatus,
+            lintScore = x.LintScore,
+            runtimeRiskScore = x.RuntimeRiskScore,
+            overallScore = x.OverallScore,
+            errors = x.LintErrorCount,
+            warnings = x.LintWarningCount,
+            infos = x.LintInfoCount,
             x.CalculatedAt
         });
 
         return Ok(summaries);
     }
 
-    // Belirli bir submission'a ait detaylı metrik + linting hatalarını döner.
+    // Belirli bir submission'a ait birleşik lint + runtime raporunu döner.
     [HttpGet("{submissionId}")]
     public async Task<IActionResult> GetBySubmission(string submissionId)
     {
-        var metric = await _repo.GetBySubmissionIdAsync(submissionId);
-        if (metric == null)
-            return NotFound(new { message = $"No metric found for submission {submissionId}" });
+        var report = await _repo.GetBySubmissionIdAsync(submissionId);
+        if (report == null)
+            return NotFound(new { message = $"No analysis report found for submission {submissionId}" });
 
         var issues = await _repo.GetIssuesBySubmissionIdAsync(submissionId);
+        var totalIssues = issues.Count();
 
         var response = new
         {
-            submissionId = metric.SubmissionId,
-            language = metric.Language,
-            calculatedAt = metric.CalculatedAt,
+            submissionId = report.SubmissionId,
+            language = report.Language,
+            analysisStatus = report.OverallStatus,
+            calculatedAt = report.CalculatedAt,
             summary = new
             {
-                errors = metric.ErrorCount,
-                warnings = metric.WarningCount,
-                infos = metric.InfoCount,
-                totalIssues = metric.IssueCount,
-                codeQuality = $"{metric.CodeQualityScore}/100",
-                grade = GetGrade(metric.CodeQualityScore),
-                evaluation = GetEvaluation(metric.CodeQualityScore)
+                errors = report.LintErrorCount,
+                warnings = report.LintWarningCount,
+                infos = report.LintInfoCount,
+                totalIssues,
+                codeQuality = $"{report.LintScore}/100",
+                grade = GetGrade(report.LintScore),
+                evaluation = GetEvaluation(report.LintScore),
+                lint = new
+                {
+                    status = report.LintStatus,
+                    score = report.LintScore,
+                    errorCount = report.LintErrorCount,
+                    warningCount = report.LintWarningCount,
+                    infoCount = report.LintInfoCount,
+                    issueCount = report.LintIssueCount,
+                    fileCount = report.LintFileCount
+                },
+                runtime = new
+                {
+                    status = report.RuntimeStatus,
+                    runtimeRiskScore = report.RuntimeRiskScore,
+                    highestRiskScore = report.HighestRuntimeRiskScore,
+                    findingCount = report.RuntimeFindingCount,
+                    definiteErrorCount = report.RuntimeDefiniteErrorCount,
+                    suspiciousCount = report.RuntimeSuspiciousCount
+                },
+                overall = new
+                {
+                    status = report.OverallStatus,
+                    score = report.OverallScore
+                }
             },
             issues = issues.Select(i => new
             {
+                i.Analyzer,
+                i.Category,
                 i.Code,
                 i.Message,
                 i.Line,
                 i.Column,
-                i.Severity
+                i.Severity,
+                i.RiskScore,
+                i.DefiniteError
             })
         };
 

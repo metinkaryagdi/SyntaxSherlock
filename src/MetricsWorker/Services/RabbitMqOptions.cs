@@ -9,9 +9,9 @@ public sealed class RabbitMqOptions
     public string VirtualHost { get; set; } = "/";
     public string? ClientProvidedName { get; set; } = "metrics-worker";
 
-    public string LintingExchange { get; set; } = "linting.events";
-    public string LintingRoutingKey { get; set; } = "linting.finished";
-    public string LintingFailedRoutingKey { get; set; } = "linting.failed";
+    public string LintingExchange { get; set; } = "analysis.events";
+    public string LintingRoutingKey { get; set; } = "lint.completed";
+    public string LintingFailedRoutingKey { get; set; } = "lint.failed";
     public string LintingQueue { get; set; } = "metrics.linting.queue";
 
     public string MetricsExchange { get; set; } = "metrics.events";

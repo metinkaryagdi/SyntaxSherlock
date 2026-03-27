@@ -20,7 +20,7 @@ ENV RABBITMQ_HOST=rabbitmq \
     INPUT_EXCHANGE=code.events \
     INPUT_ROUTING_KEY=code.submitted \
     INPUT_QUEUE=linterworker.code.submitted \
-    OUTPUT_EXCHANGE=linting.events \
+    OUTPUT_EXCHANGE=analysis.events \
     OUTPUT_ROUTING_KEY=lint.completed
 
 CMD ["python", "main.py"]

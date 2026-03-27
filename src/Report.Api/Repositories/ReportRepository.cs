@@ -13,39 +13,62 @@ public class ReportRepository : IReportRepository
         _db = db;
     }
 
-    public async Task<IEnumerable<ReportMetric>> GetAllAsync() =>
-        await _db.ReportMetrics.AsNoTracking()
+    public async Task<IEnumerable<AnalysisReport>> GetAllAsync() =>
+        await _db.AnalysisReports.AsNoTracking()
             .OrderByDescending(x => x.CalculatedAt)
             .ToListAsync();
 
-    public async Task<ReportMetric?> GetBySubmissionIdAsync(string submissionId) =>
-        await _db.ReportMetrics
+    public async Task<AnalysisReport?> GetBySubmissionIdAsync(string submissionId) =>
+        await _db.AnalysisReports
             .Include(x => x.Issues)
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.SubmissionId == submissionId);
 
-    public async Task SaveAsync(ReportMetric metric)
+    public async Task SaveAsync(AnalysisReport report, IEnumerable<AnalysisIssue> issues, CancellationToken ct = default)
     {
-        var existing = await _db.ReportMetrics
-            .FirstOrDefaultAsync(x => x.SubmissionId == metric.SubmissionId);
+        var existingReport = await _db.AnalysisReports
+            .FirstOrDefaultAsync(x => x.SubmissionId == report.SubmissionId, ct);
 
-        if (existing != null)
-            _db.ReportMetrics.Remove(existing);
+        var existingIssues = await _db.AnalysisIssues
+            .Where(x => x.SubmissionId == report.SubmissionId)
+            .ToListAsync(ct);
 
-        await _db.ReportMetrics.AddAsync(metric);
-        await _db.SaveChangesAsync();
+        if (existingIssues.Count > 0)
+        {
+            _db.AnalysisIssues.RemoveRange(existingIssues);
+        }
+
+        if (existingReport != null)
+        {
+            _db.AnalysisReports.Remove(existingReport);
+        }
+
+        await _db.AnalysisReports.AddAsync(report, ct);
+
+        var issueList = issues.ToList();
+        if (issueList.Count > 0)
+        {
+            foreach (var issue in issueList)
+            {
+                issue.SubmissionId = report.SubmissionId;
+                issue.ReportSubmissionId = report.SubmissionId;
+                issue.Report = report;
+            }
+
+            await _db.AnalysisIssues.AddRangeAsync(issueList, ct);
+        }
+
+        await _db.SaveChangesAsync(ct);
     }
 
-    public async Task SaveIssuesAsync(IEnumerable<LintingIssue> issues)
-    {
-        if (!issues.Any()) return;
-        await _db.LintingIssues.AddRangeAsync(issues);
-        await _db.SaveChangesAsync();
-    }
-
-    public async Task<IEnumerable<LintingIssue>> GetIssuesBySubmissionIdAsync(string submissionId) =>
-        await _db.LintingIssues
+    public async Task<IEnumerable<AnalysisIssue>> GetIssuesBySubmissionIdAsync(string submissionId) =>
+        await _db.AnalysisIssues
             .Where(x => x.SubmissionId == submissionId)
+            .OrderByDescending(x => x.Severity == "error")
+            .ThenByDescending(x => x.Severity == "warning")
+            .ThenBy(x => x.Line)
+            .ThenBy(x => x.Column)
+            .ThenBy(x => x.Analyzer)
             .AsNoTracking()
             .ToListAsync();
 }

@@ -15,6 +15,9 @@ export class TurkishCodeAnalyzer {
   // Backend'deki classify_severity fonksiyonuna uygun severity mapping
   static classifySeverity(code: string): string {
     if (!code) return "info"
+    const normalizedCode = code.toUpperCase()
+    if (normalizedCode.startsWith("RR0")) return "error"
+    if (normalizedCode.startsWith("RR1")) return "warning"
     const prefix = code[0].toUpperCase()
     if (prefix === "F" || prefix === "E") return "error"
     else if (prefix === "W") return "warning"
@@ -1303,6 +1306,30 @@ export class TurkishCodeAnalyzer {
         goodExample: 'def func():\n    pass',
         fixSuggestion: 'Syntax hatasını düzeltin'
       },
+      'RR001': {
+        turkishExplanation: 'Kod bu satirda sifira bolunme hatasi uretebilir.',
+        badExample: 'value = total / divisor',
+        goodExample: 'if divisor != 0:\n    value = total / divisor',
+        fixSuggestion: 'Bolme yapmadan once paydanin sifir olmadigini kontrol edin.'
+      },
+      'RR002': {
+        turkishExplanation: 'Kod bu satirda liste veya dizi siniri disina cikabilir.',
+        badExample: 'item = numbers[index]',
+        goodExample: 'if 0 <= index < len(numbers):\n    item = numbers[index]',
+        fixSuggestion: 'Index kullanmadan once listenin boyutunu ve index sinirlarini kontrol edin.'
+      },
+      'RR101': {
+        turkishExplanation: 'Bu satirda sifira bolunme riski goruluyor.',
+        badExample: 'ratio = total / count',
+        goodExample: 'ratio = total / count if count else 0',
+        fixSuggestion: 'Olasiligi azaltmak icin payda degiskeni icin guard kosulu ekleyin.'
+      },
+      'RR102': {
+        turkishExplanation: 'Bu satirda index hatasi olusma riski goruluyor.',
+        badExample: 'value = items[position]',
+        goodExample: 'value = items[position] if position < len(items) else None',
+        fixSuggestion: 'Index kullanimini guard kosulu, length kontrolu veya try/except ile koruyun.'
+      },
       'W000': {
         turkishExplanation: 'Hiçbir sorun tespit edilmedi',
         badExample: 'Kod analizi yapıldı',
@@ -1335,7 +1362,9 @@ export class TurkishCodeAnalyzer {
   static getGradeTurkish(grade: string): string {
     const gradeMap: Record<string, string> = {
       'A': 'Mükemmel',
+      'A+': 'Mukemmel',
       'B': 'İyi',
+      'B+': 'Iyi',
       'C': 'Orta',
       'D': 'Zayıf',
       'F': 'Kötü'
@@ -1353,7 +1382,6 @@ export class TurkishCodeAnalyzer {
       'Satisfactory 🟡': 'Yeterli',
       'Needs improvement 🟠': 'İyileştirme gerekli',
       'Poor quality 🔴': 'Kötü kalite',
-      'Critical issues ❌': 'Kritik sorunlar',
       
       // Eski İngilizce evaluation'lar (geriye uyumluluk için)
       'Excellent code quality! 🎉': 'Mükemmel kod kalitesi',

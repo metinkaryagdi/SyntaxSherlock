@@ -3,6 +3,8 @@ using Microsoft.OpenApi.Models;
 using Submission.Api.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 
 // 🔹 RabbitMQ config
 builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("RabbitMq"));
@@ -34,6 +36,5 @@ app.UseSwaggerUI(c =>
 app.UseRouting();
 app.MapControllers();
 
-// Container içinde 8080 portunu dinle
 Console.WriteLine("✅ Submission.API started and waiting for uploads...");
-app.Run("http://0.0.0.0:8080");
+app.Run();

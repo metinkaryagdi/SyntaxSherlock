@@ -283,6 +283,51 @@
   gap: 6px;
 }
 
+.summary-note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #334155;
+  color: #e2e8f0;
+}
+
+.status-badge.completed {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+
+.status-badge.partial {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+
+.status-badge.failed {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.status-badge.processing {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+
+.status-badge.skipped {
+  background: rgba(148, 163, 184, 0.18);
+  color: #cbd5e1;
+}
+
 .grade-display {
   display: flex;
   align-items: center;
@@ -414,6 +459,11 @@
   color: white;
 }
 
+.view-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn-icon {
   font-size: 14px;
 }
@@ -435,6 +485,42 @@
   justify-content: space-between;
   align-items: center;
   min-height: 80px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.new-analysis-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.new-analysis-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+}
+
+.new-analysis-btn:active {
+  transform: translateY(0);
+}
+
+.new-analysis-btn svg {
+  font-size: 16px;
 }
 
 .content-title {
@@ -626,7 +712,6 @@
   white-space: pre-line;
 }
 
-/* Sequential Code Comparison - Modal Style */
 .sequential-code-comparison {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
@@ -761,7 +846,6 @@
   margin-bottom: 20px;
 }
 
-/* Sequential Content Icons */
 .content-section .content-icon svg {
   margin-right: 8px;
   vertical-align: middle;
@@ -774,15 +858,15 @@
 }
 
 .content-section:nth-child(1) .content-icon svg {
-  color: #10b981; /* Açıklama - Yeşil */
+  color: #10b981;
 }
 
 .content-section:nth-child(2) .content-icon svg {
-  color: #3b82f6; /* Kod Karşılaştırması - Mavi */
+  color: #3b82f6;
 }
 
 .content-section:nth-child(3) .content-icon svg {
-  color: #f59e0b; /* Çözüm - Turuncu */
+  color: #f59e0b; 
 }
 
 .content-section:last-child {
@@ -924,6 +1008,74 @@
   padding: 8px 0;
   border-left: none;
   margin-bottom: 12px;
+}
+
+.issue-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.issue-analyzer,
+.issue-risk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.issue-analyzer {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+}
+
+.issue-analyzer.runtime {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+}
+
+.issue-risk {
+  background: rgba(148, 163, 184, 0.15);
+  color: #e2e8f0;
+}
+
+.issue-risk.definite {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+}
+
+.empty-state {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 16px;
+  padding: 48px 24px;
+  text-align: center;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.empty-state svg {
+  font-size: 40px;
+  color: #10b981;
+}
+
+.empty-state h3 {
+  margin: 0;
+  font-size: 22px;
+  color: #f8fafc;
+}
+
+.empty-state p {
+  margin: 0;
+  max-width: 420px;
+  color: #94a3b8;
 }
 
 .issue-action {

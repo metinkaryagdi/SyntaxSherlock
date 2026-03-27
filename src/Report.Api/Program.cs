@@ -4,6 +4,8 @@ using Report.Api.Repositories;
 using Report.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
 
 // PostgreSQL bağlantısı
 builder.Services.AddDbContext<ReportDbContext>(opt =>
@@ -14,7 +16,7 @@ builder.Services.Configure<RabbitMqOptions>(builder.Configuration.GetSection("Ra
 
 // Repository & Consumer servisleri
 builder.Services.AddScoped<IReportRepository, ReportRepository>();
-builder.Services.AddHostedService<MetricsCalculatedConsumer>();
+builder.Services.AddHostedService<AnalysisCompletedConsumer>();
 
 // API Controller & Swagger
 builder.Services.AddControllers();
@@ -23,11 +25,11 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Otomatik migration (veritabanı yoksa oluştur)
+// Yeni read model şemasını doğrudan kur
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ReportDbContext>();
-    db.Database.Migrate();
+    await ReportSchemaInitializer.InitializeAsync(db);
 }
 
 app.UseSwagger();

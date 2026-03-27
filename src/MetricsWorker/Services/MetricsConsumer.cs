@@ -80,7 +80,6 @@ public sealed class MetricsConsumer : BackgroundService
         await _ch.ExchangeDeclareAsync(_opt.LintingExchange, ExchangeType.Topic, _opt.Durable);
         await _ch.QueueDeclareAsync(_opt.LintingQueue, _opt.Durable, false, false);
         await _ch.QueueBindAsync(_opt.LintingQueue, _opt.LintingExchange, _opt.LintingRoutingKey);
-        await _ch.QueueBindAsync(_opt.LintingQueue, _opt.LintingExchange, _opt.LintingFailedRoutingKey);
 
         await _ch.ExchangeDeclareAsync(_opt.MetricsExchange, ExchangeType.Topic, _opt.Durable);
         await _ch.BasicQosAsync(0, _opt.PrefetchCount, false);
